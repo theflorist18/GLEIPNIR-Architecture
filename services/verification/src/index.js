@@ -1,0 +1,168 @@
+'use strict';
+
+// GLEIPNIR verification service (port 4004): the audit-latency metric path.
+//
+// GET /verify/:eventId times three steps with process.hrtime.bigint():
+//   fetchMs        = GET the receipt (off-chain witness) from the receipt-store,
+//                    including body download + JSON parse; the body scales
+//                    with the O(log N) sibling path, so excluding it would
+//                    undercount exactly the N-dependent cost being measured
+//   recomputeMs    = leaf = SHA-256(canonical receipt.event) when the receipt
+//                    carries the event copy (else receipt.leafHash as stored),
+//                    then fold it up the sibling path to the implied root
+//   compareRootMs  = read the anchored root and compare
+// and returns { ok, latencyMs, leafSource:"event"|"receipt",
+//               steps:{fetchMs,recomputeMs,compareRootMs} }.
+// Recomputing the leaf from the event copy makes the check a real
+// "fetch event -> recompute branch -> verify root": a tampered off-chain event
+// copy fails verification instead of riding on a stored leafHash.
+//
+// This latency is one side of the anchored variants' latency-vs-storage
+// tradeoff. Signatures and schema are not verified: they are kept off the
+// timed path so the number isolates Merkle verification cost.
+//
+// Contracts: docs/CONTRACTS.md §4/§6/§9; docs/ARCHITECTURE.md §4.5.
+
+const express = require('express');
+const fsp = require('fs/promises');
+const { computeRoot, leafHash } = require('./merkle');
+
+function loadConfig() {
+  return {
+    port: parseInt(process.env.PORT, 10) || 4004,
+    variant: process.env.VARIANT || 'anchoring',
+    receiptStoreUrl: process.env.RECEIPT_STORE_URL || 'http://receipt-store:4002',
+    gatewayUrl: process.env.GATEWAY_URL || 'http://gateway:3000',
+    token: process.env.GLEIPNIR_TOKEN || 'dev-token',
+    logLevel: process.env.LOG_LEVEL || 'info',
+    // Where to append the per-request step breakdown. Empty (the default)
+    // disables it — only the orchestrator sets it, so unit tests and ad-hoc
+    // runs write nothing. experiment.py truncates the file before each verify
+    // run; collect.py reads it after and summarises percentiles into the run
+    // manifest.
+    metricsPath: process.env.VERIFY_METRICS_PATH || '',
+  };
+}
+
+const msSince = (start) => Number(process.hrtime.bigint() - start) / 1e6;
+
+function createApp(overrides) {
+  const cfg = { ...loadConfig(), ...(overrides || {}) };
+  const log = (...a) => { if (cfg.logLevel !== 'silent') console.log('[verification]', ...a); };
+
+  // Read the anchored root record for (scopeId, batchId) through the gateway's
+  // bearer-authed internal endpoint, which reads it from the channel holding
+  // that scope (coc-main for `shared`, the case's own channel for a case).
+  // Returns the merkleRoot string, or null when no root exists.
+  async function readAnchoredRoot(scopeId, batchId) {
+    const key = `${encodeURIComponent(scopeId)}/${encodeURIComponent(batchId)}`;
+    const resp = await fetch(`${cfg.gatewayUrl}/internal/anchor-root/${key}`, { headers: { authorization: `Bearer ${cfg.token}` } });
+    if (resp.status === 404) return null;
+    if (!resp.ok) throw new Error(`anchor root read ${resp.url} -> ${resp.status}`);
+    return (await resp.json()).merkleRoot;
+  }
+
+  const app = express();
+
+  app.get('/healthz', (_req, res) => res.json({ ok: true }));
+
+  app.get('/verify/:eventId', async (req, res) => {
+    const { eventId } = req.params;
+    const steps = { fetchMs: 0, recomputeMs: 0, compareRootMs: 0 };
+
+    // 1) fetch the receipt (the witness). fetchMs spans headers + body + parse:
+    // the body is the sibling path, whose size is the N-dependent quantity.
+    let receipt;
+    const t0 = process.hrtime.bigint();
+    try {
+      const r = await fetch(`${cfg.receiptStoreUrl}/receipts/${encodeURIComponent(eventId)}`);
+      if (r.status === 404) {
+        steps.fetchMs = msSince(t0);
+        return res.status(404).json({ ok: false, reason: 'missing-receipt', latencyMs: steps.fetchMs, steps });
+      }
+      if (!r.ok) {
+        steps.fetchMs = msSince(t0);
+        return res.status(502).json({ ok: false, reason: 'receipt-store-error', latencyMs: steps.fetchMs, steps });
+      }
+      receipt = await r.json();
+      steps.fetchMs = msSince(t0);
+    } catch (err) {
+      steps.fetchMs = msSince(t0);
+      log(`fetch receipt ${eventId} failed: ${err.message}`);
+      return res.status(502).json({ ok: false, reason: 'receipt-store-error', latencyMs: steps.fetchMs, steps });
+    }
+
+    // 1b) validate the witness shape before touching it: the receipt-store is
+    // not hardened and stores any JSON, so a corrupt witness must yield a
+    // graceful verdict, not an unhandled throw that kills the process. Kept off
+    // the timed path: shape checking is not part of the Merkle verification
+    // cost being measured.
+    const HEX64 = /^[0-9a-f]{64}$/;
+    const pathOk = receipt && (receipt.siblingPath == null || (
+      Array.isArray(receipt.siblingPath) &&
+      receipt.siblingPath.every(
+        (s) => s && typeof s === 'object' && (s.pos === 'L' || s.pos === 'R') &&
+          typeof s.hash === 'string' && HEX64.test(s.hash),
+      )
+    ));
+    if (
+      !receipt || typeof receipt !== 'object' || Array.isArray(receipt) ||
+      typeof receipt.leafHash !== 'string' || !HEX64.test(receipt.leafHash) || !pathOk
+    ) {
+      return res.status(422).json({ ok: false, reason: 'malformed-receipt', latencyMs: steps.fetchMs, steps });
+    }
+
+    // 2) recompute the root implied by leaf + siblingPath. The leaf is
+    // recomputed from the event copy when present (that hashing is part of
+    // the audit cost, so it sits inside recomputeMs); older receipts without
+    // an event copy fall back to the stored leafHash.
+    const leafSource = receipt.event != null ? 'event' : 'receipt';
+    const t1 = process.hrtime.bigint();
+    const leaf = leafSource === 'event' ? leafHash(receipt.event) : receipt.leafHash;
+    const recomputedRoot = computeRoot(leaf, receipt.siblingPath || []);
+    steps.recomputeMs = msSince(t1);
+
+    // 3) read the anchored root and compare.
+    const scopeId = receipt.rootRef ? receipt.rootRef.scopeId : undefined;
+    const batchId = receipt.rootRef ? receipt.rootRef.batchId : receipt.batchId;
+    const t2 = process.hrtime.bigint();
+    let anchoredRoot;
+    try {
+      anchoredRoot = await readAnchoredRoot(scopeId, batchId);
+      steps.compareRootMs = msSince(t2);
+    } catch (err) {
+      steps.compareRootMs = msSince(t2);
+      log(`read anchored root ${scopeId}/${batchId} failed: ${err.message}`);
+      return res.status(502).json({ ok: false, reason: 'anchor-read-error', latencyMs: steps.fetchMs + steps.recomputeMs + steps.compareRootMs, steps });
+    }
+
+    const latencyMs = steps.fetchMs + steps.recomputeMs + steps.compareRootMs;
+    if (anchoredRoot == null) {
+      return res.status(404).json({ ok: false, reason: 'missing-anchor-root', latencyMs, steps });
+    }
+    const ok = anchoredRoot === recomputedRoot;
+    // Record the complete 3-step measurement (only the 200 path ran all three
+    // steps; error paths have partial timings and are not recorded).
+    // Fire-and-forget and off the timed path: the steps are already captured and
+    // the async append never blocks, so it cannot perturb the latency it records.
+    // Failures (e.g. no volume mounted) are ignored.
+    if (cfg.metricsPath) {
+      fsp.appendFile(cfg.metricsPath, `${JSON.stringify({ ts: new Date().toISOString(), eventId, ok, leafSource, ...steps, latencyMs })}\n`).catch(() => {});
+    }
+    // A mismatch is a tamper signal, not a server error -> 200 with ok:false.
+    return res.status(200).json({ ok, reason: ok ? undefined : 'root-mismatch', latencyMs, leafSource, steps });
+  });
+
+  app.locals.config = cfg;
+  return app;
+}
+
+if (require.main === module) {
+  const app = createApp();
+  const cfg = app.locals.config;
+  app.listen(cfg.port, () => {
+    console.log(`[verification] listening on :${cfg.port} variant=${cfg.variant}`);
+  });
+}
+
+module.exports = { createApp };

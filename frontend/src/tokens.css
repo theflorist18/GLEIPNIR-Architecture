@@ -1,0 +1,151 @@
+/* GLEIPNIR tokens.css — generated from tokens.json, trimmed to the tokens the SPA uses. Organic surfaces + type, with separate op/status data colours.
+   Self-hosted only (CSP default-src 'self'): place woff2 files in /fonts. */
+@font-face{font-family:"Figtree";src:url("/fonts/Figtree-Variable.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Caprasimo";src:url("/fonts/Caprasimo-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url("/fonts/JetBrainsMono-Variable.woff2") format("woff2");font-weight:400 600;font-display:swap}
+
+:root{
+  --color-brand-primary: #8C491A;
+  --color-brand-primary-hover: #643312;
+  --color-brand-primary-active: #402310;
+  --color-brand-primary-tint: #FFF2EB;
+  --color-brand-accent: #C67139;
+  --color-brand-secondary: #56633F;
+  --color-brand-secondary-tint: #F0FAE1;
+  --color-brand-on-brand: #F9F4ED;
+  --color-neutral-200: #EEE7DB;
+  --color-neutral-400: #C0B6A5;
+  --color-neutral-600: #82796A;
+  --color-neutral-800: #474238;
+  --color-surface-page: #F5EAD8;
+  --color-surface-panel: #EBDDC5;
+  --color-surface-raised: #F9F4ED;
+  --color-surface-sunken: #EEE7DB;
+  --color-surface-overlay: rgba(46,43,37,0.5);
+  --color-text-primary: #201E1D;
+  --color-text-secondary: #474238;
+  --color-text-muted: #645C50;
+  --color-text-disabled: #A19786;
+  --color-text-link: #8C491A;
+  --color-border-subtle: #DCD3C4;
+  --color-border-control: #82796A;
+  --color-border-strong: #474238;
+  --color-focus: #8C491A;
+  --color-success: #1B7339;
+  --color-success-tint: #E8F5EC;
+  --color-success-border: #1B7339;
+  --color-warning: #8A5A00;
+  --color-warning-tint: #FFF4DB;
+  --color-warning-border: #B7791F;
+  --color-error: #B42318;
+  --color-error-tint: #FDECEA;
+  --color-error-border: #B42318;
+  --color-info: #2F3E9E;
+  --color-info-tint: #EEF0FA;
+  --color-op-create: #1B7339;
+  --color-op-transfer: #2F3E9E;
+  --color-op-access: #645C50;
+  --color-op-dispose: #2E2B25;
+  --font-heading: Caprasimo, "Segoe UI", system-ui, sans-serif;
+  --font-body: Figtree, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-card: 32px;
+  --radius-pill: 999px;
+  --shadow-1: 0 1px 2px rgba(46,43,37,0.14);
+  --shadow-2: 0 3px 10px rgba(46,43,37,0.16);
+  --shadow-3: 0 12px 32px rgba(46,43,37,0.22);
+  --motion-fast: 120ms cubic-bezier(0.2,0,0,1);
+  --motion-base: 180ms cubic-bezier(0.2,0,0,1);
+  --z-dropdown: 100;
+  --z-modal: 1010;
+  --text-h1: 400 26px/32px var(--font-heading);
+  --text-h2: 400 20px/26px var(--font-heading);
+  --text-h3: 400 17px/22px var(--font-heading);
+  --text-body: 400 14px/22px var(--font-body);
+  --text-body-strong: 600 14px/22px var(--font-body);
+  --text-sm: 400 13px/20px var(--font-body);
+  --text-micro: 600 11px/16px var(--font-body);
+  --text-mono-sm: 400 12px/16px var(--font-mono);
+  --focus-ring: 2px solid var(--color-focus);
+  --focus-ring-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --color-brand-primary: #F6A06B;
+  --color-brand-primary-hover: #FFC6A5;
+  --color-brand-primary-active: #FFE1D0;
+  --color-brand-primary-tint: #402310;
+  --color-brand-accent: #F6A06B;
+  --color-brand-secondary: #AEBF92;
+  --color-brand-secondary-tint: #272E1B;
+  --color-brand-on-brand: #201E1D;
+  --color-surface-page: #201E1D;
+  --color-surface-panel: #2E2B25;
+  --color-surface-raised: #2E2B25;
+  --color-surface-sunken: #201E1D;
+  --color-text-primary: #F5EAD8;
+  --color-text-secondary: #DCD3C4;
+  --color-text-muted: #C0B6A5;
+  --color-text-disabled: #82796A;
+  --color-text-link: #F6A06B;
+  --color-border-subtle: #474238;
+  --color-border-control: #82796A;
+  --color-border-strong: #C0B6A5;
+  --color-focus: #F6A06B;
+  --color-success: #4CAF50;
+  --color-success-tint: #1D2F20;
+  --color-warning: #E0B43C;
+  --color-warning-tint: #352A12;
+  --color-error: #F07A68;
+  --color-error-tint: #3A1F1B;
+  --color-info: #8FA2FF;
+  --color-info-tint: #23264A;
+  --color-op-access: #C0B6A5;
+  --color-op-dispose: #DCD3C4;
+  --color-op-transfer: #8FA2FF;
+  --color-op-create: #4CAF50;
+  --shadow-1: 0 0 0 1px #474238; --shadow-2: 0 4px 12px rgba(0,0,0,.45); --shadow-3: 0 12px 40px rgba(0,0,0,.5);
+} }
+:root[data-theme="dark"]{
+  --color-brand-primary: #F6A06B;
+  --color-brand-primary-hover: #FFC6A5;
+  --color-brand-primary-active: #FFE1D0;
+  --color-brand-primary-tint: #402310;
+  --color-brand-accent: #F6A06B;
+  --color-brand-secondary: #AEBF92;
+  --color-brand-secondary-tint: #272E1B;
+  --color-brand-on-brand: #201E1D;
+  --color-surface-page: #201E1D;
+  --color-surface-panel: #2E2B25;
+  --color-surface-raised: #2E2B25;
+  --color-surface-sunken: #201E1D;
+  --color-text-primary: #F5EAD8;
+  --color-text-secondary: #DCD3C4;
+  --color-text-muted: #C0B6A5;
+  --color-text-disabled: #82796A;
+  --color-text-link: #F6A06B;
+  --color-border-subtle: #474238;
+  --color-border-control: #82796A;
+  --color-border-strong: #C0B6A5;
+  --color-focus: #F6A06B;
+  --color-success: #4CAF50;
+  --color-success-tint: #1D2F20;
+  --color-warning: #E0B43C;
+  --color-warning-tint: #352A12;
+  --color-error: #F07A68;
+  --color-error-tint: #3A1F1B;
+  --color-info: #8FA2FF;
+  --color-info-tint: #23264A;
+  --color-op-access: #C0B6A5;
+  --color-op-dispose: #DCD3C4;
+  --color-op-transfer: #8FA2FF;
+  --color-op-create: #4CAF50;
+  --shadow-1: 0 0 0 1px #474238; --shadow-2: 0 4px 12px rgba(0,0,0,.45); --shadow-3: 0 12px 40px rgba(0,0,0,.5);
+}
+
+:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-ring-offset)}
+@media (prefers-reduced-motion: reduce){*{transition-duration:0ms!important;animation:none!important}}
+.tabular{font-variant-numeric:tabular-nums}

@@ -1,0 +1,30 @@
+{
+  "standard": {
+    "saturationSendRateTps": 150,
+    "keptUpToSendRateTps": 100,
+    "generatorLimitSendRateTps": null,
+    "latencyKneeSendRateTps": 150,
+    "latencyKneeBasis": "finalization p95"
+  },
+  "anchoring": {
+    "saturationSendRateTps": 1500,
+    "keptUpToSendRateTps": 1250,
+    "generatorLimitSendRateTps": null,
+    "latencyKneeSendRateTps": 1250,
+    "latencyKneeBasis": "finalization p95"
+  },
+  "parallel": {
+    "saturationSendRateTps": 1250,
+    "keptUpToSendRateTps": 1000,
+    "generatorLimitSendRateTps": null,
+    "latencyKneeSendRateTps": 1250,
+    "latencyKneeBasis": "finalization p95"
+  },
+  "parallel-anchored": {
+    "saturationSendRateTps": 1500,
+    "keptUpToSendRateTps": 1250,
+    "generatorLimitSendRateTps": null,
+    "latencyKneeSendRateTps": 1500,
+    "latencyKneeBasis": "finalization p95"
+  }
+}

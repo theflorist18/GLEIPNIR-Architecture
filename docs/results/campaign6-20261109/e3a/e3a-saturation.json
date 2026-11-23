@@ -1,0 +1,26 @@
+{
+  "standard": {
+    "saturationSendRateTps": 100,
+    "keptUpToSendRateTps": null,
+    "generatorLimitSendRateTps": null,
+    "latencyKneeSendRateTps": null
+  },
+  "anchoring": {
+    "saturationSendRateTps": 1562,
+    "keptUpToSendRateTps": 1406,
+    "generatorLimitSendRateTps": null,
+    "latencyKneeSendRateTps": 200
+  },
+  "parallel": {
+    "saturationSendRateTps": null,
+    "keptUpToSendRateTps": 800,
+    "generatorLimitSendRateTps": 1000,
+    "latencyKneeSendRateTps": null
+  },
+  "parallel-anchored": {
+    "saturationSendRateTps": 1562,
+    "keptUpToSendRateTps": 1406,
+    "generatorLimitSendRateTps": null,
+    "latencyKneeSendRateTps": 1250
+  }
+}

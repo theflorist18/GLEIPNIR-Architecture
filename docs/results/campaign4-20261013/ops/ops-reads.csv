@@ -1,0 +1,11 @@
+﻿variant,operation,reps (n),send rate (tx/s),throughput (TPS),latency min (s),latency max (s),latency avg (s),latency p95 (s),"CPU (%, sum of container avgs)","memory (MB, sum of container avgs)",success (n),failure (n),failure rate (%),on-chain bytes/event (B),off-chain bytes/event (B),audit time per case (s),anchoring delay (s),send rate (tx/s) SD,throughput (TPS) SD,latency min (s) SD,latency max (s) SD,latency avg (s) SD,latency p95 (s) SD,"CPU (%, sum of container avgs) SD","memory (MB, sum of container avgs) SD",success (n) SD,failure (n) SD,failure rate (%) SD,on-chain bytes/event (B) SD,off-chain bytes/event (B) SD,audit time per case (s) SD,anchoring delay (s) SD
+standard,read-evidence,3,100.0,101.2,0.0,0.023,0.007,0.01,5.1,517.0,400.0,0.0,0.0,4572.8,,,,0.0,0.3,0.0,0.006,0.006,0.001,0.3,8.0,0.0,0.0,0.0,0.3,,,
+standard,read-trail,3,100.0,101.1,0.0,0.01,0.01,0.011,4.8,520.0,400.0,0.0,0.0,4572.8,,,,0.0,0.5,0.0,0.0,0.0,0.001,0.2,8.0,0.0,0.0,0.0,0.3,,,
+anchoring,read-evidence,3,100.0,100.2,-0.293,0.013,0.007,0.012,5.9,416.0,397.0,0.0,0.0,89.8,1435.6,,1.504,0.0,1.2,0.508,0.006,0.006,0.001,1.4,29.0,5.0,0.0,0.0,1.4,3.5,,0.188
+anchoring,read-trail,3,100.0,100.9,0.0,0.013,0.01,0.012,5.4,428.0,400.0,0.0,0.0,89.8,1435.6,,1.504,0.0,0.1,0.0,0.006,0.0,0.001,0.0,10.0,0.0,0.0,0.0,1.4,3.5,,0.188
+anchoring,verify-event,3,100.0,101.0,0.01,0.08,0.01,0.017,5.3,459.0,400.0,0.0,0.0,89.8,1435.6,,1.504,0.0,0.3,0.0,0.01,0.0,0.001,1.0,14.0,0.0,0.0,0.0,1.4,3.5,,0.188
+parallel,read-evidence,3,100.0,101.1,0.0,0.02,0.01,0.009,21.2,814.0,400.0,0.0,0.0,5091.9,,,,0.0,0.3,0.0,0.01,0.0,0.001,6.5,4.0,0.0,0.0,0.0,2.4,,,
+parallel,read-trail,3,100.0,100.6,0.0,0.017,0.01,0.011,26.5,807.0,399.0,0.0,0.0,5091.9,,,,0.0,0.6,0.0,0.006,0.0,0.001,2.8,14.0,2.0,0.0,0.0,2.4,,,
+parallel-anchored,read-evidence,3,100.0,101.0,0.0,0.013,0.01,0.01,20.4,842.0,400.0,0.0,0.0,139.7,1431.4,,12.764,0.0,0.1,0.0,0.006,0.0,0.001,1.0,12.0,0.0,0.0,0.0,6.6,3.3,,1.636
+parallel-anchored,read-trail,3,100.0,101.2,0.0,0.01,0.01,0.01,21.0,829.0,400.0,0.0,0.0,139.7,1431.4,,12.764,0.0,0.4,0.0,0.0,0.0,0.001,6.0,9.0,0.0,0.0,0.0,6.6,3.3,,1.636
+parallel-anchored,verify-event,3,100.0,101.0,0.01,0.077,0.01,0.015,25.0,843.0,400.0,0.0,0.0,139.7,1431.4,,12.764,0.0,0.2,0.0,0.006,0.0,0.0,0.7,14.0,0.0,0.0,0.0,6.6,3.3,,1.636

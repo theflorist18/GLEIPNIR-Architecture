@@ -1,0 +1,18 @@
+{
+  "standard": {
+    "saturationSendRateTps": null,
+    "latencyKneeSendRateTps": null
+  },
+  "anchoring": {
+    "saturationSendRateTps": null,
+    "latencyKneeSendRateTps": null
+  },
+  "parallel": {
+    "saturationSendRateTps": null,
+    "latencyKneeSendRateTps": null
+  },
+  "parallel-anchored": {
+    "saturationSendRateTps": null,
+    "latencyKneeSendRateTps": null
+  }
+}
