@@ -12,7 +12,11 @@ statistical method is in [statistics.md](statistics.md). The analysis of the run
 in [clock-sensitivity.md](clock-sensitivity.md).
 
 The run folders (`benchmark/results/`) are not committed. They hold the run manifests, the per-transaction
-logs and the Caliper logs, and `orchestration/report.py` builds the tables in `docs/results/` from them.
+logs and the Caliper logs, and `orchestration/report.py` builds the tables in `docs/results/` from them. The run
+folders of the 738 analyzed runs are attached to the release `paper-data-v1` of this repository (see
+[README.md](README.md)). The Git commits recorded in the manifests are from the development history; the files
+of this repository match commit 7cf8620, and the blob hashes in the manifests' `provenance.configShas` equal those
+of the network files, the compose files and `benchmark/sweeps.yaml` here.
 Every run manifest records the Git commit, the blob hashes of the network files, the hash of
 `benchmark/sweeps.yaml`, the Caliper version, binding and connector, the Fabric image tag, the host's core
 count and memory, the run's controls and, for the stages that replay a trace, the trace hash and

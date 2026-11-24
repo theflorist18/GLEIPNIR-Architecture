@@ -13,8 +13,11 @@ and in the per-operation stage, one round is one data point.
 
 ## Why the campaign is the unit of replication
 
-The three runs of a cell inside one campaign ran back to back on the same VM boot, and the stages ran in the same
-order in every campaign. These runs are therefore not independent observations. At the baseline operating point,
+The three runs of a cell inside one campaign ran on the same VM boot, back to back except in the sensitivity cells,
+which ran repetition by repetition, and the stages ran in the same order in every campaign. These runs are
+therefore not independent observations. In campaign 7, three runs (the per-operation run of Standard and the E3a
+base ladders of Standard and Parallel) come from a later repeat session, so 22 of its cells take one data point
+from that session (see [`experiment-configuration.md`](experiment-configuration.md)). At the baseline operating point,
 the variation of a variant between campaigns was about as large as the variation between its runs for the mean
 finalization latency (campaign × variant against runs: F = 4.14 on 6 and 24 degrees of freedom, p = 0.005).
 
